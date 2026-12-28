@@ -1,0 +1,25 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# Packaged archives / local release outputs
+/*.zip
+/dist/
+/Output/
+
+# Local caches & logs
+cache/
+*.log
+*.tmp
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.pfx
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

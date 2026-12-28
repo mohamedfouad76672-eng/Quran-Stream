@@ -1,0 +1,61 @@
+name: Release Windows Build
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package portable ZIP and SHA256 checksum
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag -or $tag -eq "main") {
+            $tag = "v" + ((Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value)
+          }
+          $stage = Join-Path $env:RUNNER_TEMP "quran-stream-pkg"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/release/quran-stream.exe" -Destination $stage
+          if (Test-Path "README.md") { Copy-Item "README.md" -Destination $stage }
+          if (Test-Path "LICENSE") { Copy-Item "LICENSE" -Destination $stage }
+
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          $zipName = "QuranStream-Portable-$tag-win64.zip"
+          $zipPath = Join-Path "dist" $zipName
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipPath -Force
+
+          $exeHash = (Get-FileHash "target/release/quran-stream.exe" -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$zipHash  $zipName"
+            "$exeHash  quran-stream.exe"
+          ) | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/QuranStream-Portable-*.zip
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
