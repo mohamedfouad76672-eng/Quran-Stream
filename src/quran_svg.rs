@@ -1344,7 +1344,6 @@ pub fn rasterize_ayah_slide(surah: u8, ayah: u16, target_width: u32) -> Option<C
     ))
 }
 
-
 /// Normalize an Arabic word for resilient matching between Uthmani SVG
 /// `data-rasm-uthmani` attributes and السراج في بيان غريب القرآن terms.
 pub fn normalize_arabic_word(s: &str) -> String {
@@ -1373,7 +1372,11 @@ pub fn normalize_arabic_word(s: &str) -> String {
 /// (or الميسّر في الغريب), strictly rejecting long tafsir paragraphs.
 pub fn parse_gharib_entries(word_meanings: &str) -> Vec<(String, String)> {
     let mut entries = Vec::new();
-    for raw_line in word_meanings.lines().map(str::trim).filter(|l| !l.is_empty()) {
+    for raw_line in word_meanings
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+    {
         // Skip numbered tafsir commentary lines like `(31) يذكر تعالى...`.
         if raw_line.starts_with('(') {
             continue;
@@ -1383,12 +1386,14 @@ pub fn parse_gharib_entries(word_meanings: &str) -> Vec<(String, String)> {
         };
         let term = raw_term
             .trim()
-            .trim_matches(|c: char| matches!(c, '«' | '»' | '"' | '﴿' | '﴾' | '{' | '}' | '[' | ']' | '•' | '-'))
+            .trim_matches(|c: char| {
+                matches!(
+                    c,
+                    '«' | '»' | '"' | '﴿' | '﴾' | '{' | '}' | '[' | ']' | '•' | '-'
+                )
+            })
             .trim();
-        let meaning = raw_meaning
-            .trim()
-            .trim_end_matches('.')
-            .trim();
+        let meaning = raw_meaning.trim().trim_end_matches('.').trim();
         let term_words = term.split_whitespace().count();
         if term.is_empty()
             || meaning.is_empty()
@@ -1491,7 +1496,11 @@ fn recolor_svg_fills(raw_xml: &str, hex: &str) -> String {
         .replace(r#"fill="rgb(0, 0, 0)""#, &rep_d)
         .replace(r#"fill="rgb(35,31,32)""#, &rep_d)
         .replace(r#"fill="rgb(35, 31, 32)""#, &rep_d);
-    if out.contains("fill:#231f20") || out.contains("fill:#231F20") || out.contains("fill:#000") || out.contains("fill:black") {
+    if out.contains("fill:#231f20")
+        || out.contains("fill:#231F20")
+        || out.contains("fill:#000")
+        || out.contains("fill:black")
+    {
         let rep_css = format!("fill:{hex}");
         out = out
             .replace("fill:#231f20", &rep_css)
@@ -1649,8 +1658,8 @@ fn split_units_into_lines(units: &[SlideUnit], word_gap: f32, n_lines: usize) ->
     if n == 0 || n_lines <= 1 || n <= 1 {
         return vec![(0..n).collect()];
     }
-    let total_w: f32 = units.iter().map(|u| u.width).sum::<f32>()
-        + word_gap * (n.saturating_sub(1) as f32);
+    let total_w: f32 =
+        units.iter().map(|u| u.width).sum::<f32>() + word_gap * (n.saturating_sub(1) as f32);
     let target = total_w / (n_lines as f32);
     let mut lines: Vec<Vec<usize>> = Vec::with_capacity(n_lines);
     let mut cur: Vec<usize> = Vec::new();
@@ -1821,7 +1830,12 @@ fn rasterize_ayah_slide_preserve_layout(
             l_body.push_str(&format!(r#"<g fill="{fill}">{raw_xml}</g>"#));
         }
 
-        if !l_body.is_empty() && l_left.is_finite() && l_right.is_finite() && l_top.is_finite() && l_bottom.is_finite() {
+        if !l_body.is_empty()
+            && l_left.is_finite()
+            && l_right.is_finite()
+            && l_top.is_finite()
+            && l_bottom.is_finite()
+        {
             lines.push(LineRender {
                 left: l_left,
                 right: l_right,
@@ -2049,13 +2063,17 @@ pub fn rasterize_ayah_slide_reflow_for_edition(
 
     let options = usvg::Options::default();
     let tree = usvg::Tree::from_str(&reflowed_svg, &options).ok()?;
-    let fit_px = ((box_w / best_canvas_w).min(box_h / best_canvas_h) * px_per_pt.max(1.0))
-        .clamp(0.5, 6.0);
+    let fit_px =
+        ((box_w / best_canvas_w).min(box_h / best_canvas_h) * px_per_pt.max(1.0)).clamp(0.5, 6.0);
     let pixel_width = ((best_canvas_w * fit_px).ceil() as u32).clamp(160, 2400);
     let scale = pixel_width as f32 / best_canvas_w;
     let pixel_height = ((best_canvas_h * scale).ceil() as u32).clamp(1, 1400);
     let mut pixmap = Pixmap::new(pixel_width, pixel_height)?;
-    resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    resvg::render(
+        &tree,
+        Transform::from_scale(scale, scale),
+        &mut pixmap.as_mut(),
+    );
 
     // Preserve full RGB so normal words render in `text_color` and gharib words
     // render directly in `highlight_color` (gold).

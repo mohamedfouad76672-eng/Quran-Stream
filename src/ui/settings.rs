@@ -888,9 +888,13 @@ fn downloads_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool, w
                     .color(theme.text_muted),
             );
             ui.label(
-                RichText::new(if i18n::is_rtl() { format_bytes(app.cache_used) } else { format_bytes_ltr(app.cache_used) })
-                    .font(theme::mono(11.0))
-                    .color(theme.text_secondary),
+                RichText::new(if i18n::is_rtl() {
+                    format_bytes(app.cache_used)
+                } else {
+                    format_bytes_ltr(app.cache_used)
+                })
+                .font(theme::mono(11.0))
+                .color(theme.text_secondary),
             );
         },
     );
@@ -918,10 +922,26 @@ fn notifications_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
     field_description(ui, theme, i18n::t("settings.sleep.default_desc"));
     ui.add_space(8.0);
     let rtl_timer = i18n::is_rtl();
-    let t15 = if rtl_timer { format!("{} د", num(15)) } else { i18n::t("settings.sleep.15").to_owned() };
-    let t30 = if rtl_timer { format!("{} د", num(30)) } else { i18n::t("settings.sleep.30").to_owned() };
-    let t45 = if rtl_timer { format!("{} د", num(45)) } else { i18n::t("settings.sleep.45").to_owned() };
-    let t60 = if rtl_timer { format!("{} د", num(60)) } else { i18n::t("settings.sleep.60").to_owned() };
+    let t15 = if rtl_timer {
+        format!("{} د", num(15))
+    } else {
+        i18n::t("settings.sleep.15").to_owned()
+    };
+    let t30 = if rtl_timer {
+        format!("{} د", num(30))
+    } else {
+        i18n::t("settings.sleep.30").to_owned()
+    };
+    let t45 = if rtl_timer {
+        format!("{} د", num(45))
+    } else {
+        i18n::t("settings.sleep.45").to_owned()
+    };
+    let t60 = if rtl_timer {
+        format!("{} د", num(60))
+    } else {
+        i18n::t("settings.sleep.60").to_owned()
+    };
     let timer_options: [(&str, u16); 5] = [
         (i18n::t("common.none"), 0),
         (&t15, 15),
@@ -1004,7 +1024,11 @@ fn accessibility_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
     field_title(
         ui,
         theme,
-        if rtl { "حجم خط المعاني" } else { "Meanings font size" },
+        if rtl {
+            "حجم خط المعاني"
+        } else {
+            "Meanings font size"
+        },
     );
     field_description(
         ui,
@@ -1023,14 +1047,20 @@ fn accessibility_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
             .step_by(0.5)
             .show_value(false)
             .trailing_fill(true);
-        if ui.add_sized([220.0_f32.min((width - 130.0).max(120.0)), 22.0], slider).changed() {
+        if ui
+            .add_sized([220.0_f32.min((width - 130.0).max(120.0)), 22.0], slider)
+            .changed()
+        {
             app.settings.meaning_font_size = sz;
             app.settings.save();
         }
         ui.label(
-            RichText::new(format!("{:.0} px", app.settings.meaning_font_size.clamp(11.0, 26.0)))
-                .font(theme::mono(12.0))
-                .color(theme.accent_text),
+            RichText::new(format!(
+                "{:.0} px",
+                app.settings.meaning_font_size.clamp(11.0, 26.0)
+            ))
+            .font(theme::mono(12.0))
+            .color(theme.accent_text),
         );
         if (app.settings.meaning_font_size - 15.0).abs() > 0.25 {
             if widgets::Btn::label(if rtl { "افتراضي" } else { "Reset" })
@@ -1483,9 +1513,13 @@ fn storage_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool, wid
                         ui.with_layout(widgets::dir_row_layout(Align::Center), |ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             ui.label(
-                                RichText::new(if i18n::is_rtl() { format_bytes(app.settings.cache_limit_bytes()) } else { format_bytes_ltr(app.settings.cache_limit_bytes()) })
-                                    .font(theme::mono(11.0))
-                                    .color(theme.text_muted),
+                                RichText::new(if i18n::is_rtl() {
+                                    format_bytes(app.settings.cache_limit_bytes())
+                                } else {
+                                    format_bytes_ltr(app.settings.cache_limit_bytes())
+                                })
+                                .font(theme::mono(11.0))
+                                .color(theme.text_muted),
                             );
                             ui.label(
                                 RichText::new(i18n::t("common.of"))
@@ -1751,13 +1785,7 @@ fn about_section(app: &mut App, ui: &mut Ui, theme: &Theme, width: f32) {
     }
 }
 
-fn account_sync_section(
-    app: &mut App,
-    ui: &mut Ui,
-    theme: &Theme,
-    reduced: bool,
-    width: f32,
-) {
+fn account_sync_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool, width: f32) {
     section_title(ui, theme, "الحساب والمزامنة");
     ui.label(
         RichText::new("اربط ملفك الشخصي وصدّر/استورد المفضلة والعلامات وقوائم التشغيل عبر OneDrive أو ملف محلي.")
@@ -1770,8 +1798,7 @@ fn account_sync_section(
         let field_w = ((width - 12.0) * 0.45).max(120.0);
         ui.add_sized(
             vec2(field_w, 28.0),
-            eframe::egui::TextEdit::singleline(&mut app.account_name_buf)
-                .hint_text("الاسم"),
+            eframe::egui::TextEdit::singleline(&mut app.account_name_buf).hint_text("الاسم"),
         );
         ui.add_sized(
             vec2(field_w, 28.0),
@@ -1967,14 +1994,7 @@ fn inline_note(
         });
 }
 
-
-fn reading_tajweed_section(
-    app: &mut App,
-    ui: &mut Ui,
-    theme: &Theme,
-    reduced: bool,
-    width: f32,
-) {
+fn reading_tajweed_section(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool, width: f32) {
     section_title(ui, theme, "القراءة والتجويد");
     if let Some(v) = toggle_row(
         ui,
@@ -2015,6 +2035,10 @@ fn reading_tajweed_section(
     ui.label(
         RichText::new(status)
             .font(theme::ui(11.0))
-            .color(if offline_ok { theme.accent } else { theme.text_muted }),
+            .color(if offline_ok {
+                theme.accent
+            } else {
+                theme.text_muted
+            }),
     );
 }

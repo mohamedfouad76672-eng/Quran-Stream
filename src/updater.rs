@@ -59,7 +59,12 @@ impl Updater {
     }
 
     /// Start an async check against GitHub Releases for `repo` (`owner/name`).
-    pub fn check_now(&mut self, handle: &tokio::runtime::Handle, repo: &str, ctx: &eframe::egui::Context) {
+    pub fn check_now(
+        &mut self,
+        handle: &tokio::runtime::Handle,
+        repo: &str,
+        ctx: &eframe::egui::Context,
+    ) {
         if self.is_checking() {
             return;
         }
@@ -78,7 +83,11 @@ impl Updater {
             let result = fetch_latest_release(&url).await;
             let status = match result {
                 Ok(rel) => {
-                    let remote = rel.tag_name.trim_start_matches(['v', 'V']).trim().to_owned();
+                    let remote = rel
+                        .tag_name
+                        .trim_start_matches(['v', 'V'])
+                        .trim()
+                        .to_owned();
                     if is_newer_version(&remote, APP_VERSION) {
                         let notes = rel
                             .body
@@ -159,10 +168,7 @@ pub fn is_newer_version(remote: &str, current: &str) -> bool {
 
 /// Open an external HTTP(S) or mailto: URL using the OS default handler.
 pub fn open_in_browser(url: &str) {
-    if !url.starts_with("https://")
-        && !url.starts_with("http://")
-        && !url.starts_with("mailto:")
-    {
+    if !url.starts_with("https://") && !url.starts_with("http://") && !url.starts_with("mailto:") {
         return;
     }
     #[cfg(target_os = "windows")]

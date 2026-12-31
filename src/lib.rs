@@ -1,7 +1,7 @@
 pub mod api;
-pub mod ayah_map;
 pub mod app;
 pub mod audio;
+pub mod ayah_map;
 pub mod cache;
 pub mod data;
 pub mod media_controls;
@@ -14,8 +14,8 @@ pub mod tajweed;
 pub mod ui;
 pub mod updater;
 
-use std::sync::Arc;
 use eframe::egui;
+use std::sync::Arc;
 
 /// Desktop launcher called by `src/main.rs` (unchanged Windows look & behavior).
 #[cfg(not(target_os = "android"))]

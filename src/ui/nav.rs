@@ -49,19 +49,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             let target_idx = TABS.iter().position(|(t, _, _)| *t == current).unwrap_or(0) as f32;
             let anim_id = ui.scope_id().with("bottom-nav-active-idx");
             let anim_time = if reduced { 0.0 } else { 0.22 };
-            let cur_idx = ui.ctx().animate_value_with_time(anim_id, target_idx, anim_time);
+            let cur_idx = ui
+                .ctx()
+                .animate_value_with_time(anim_id, target_idx, anim_time);
 
             let active_x = if rtl {
                 rect.right() - seg_w * (cur_idx + 1.0)
             } else {
                 rect.left() + seg_w * cur_idx
             };
-            let active_seg = Rect::from_min_size(pos2(active_x, rect.top()), vec2(seg_w, rect.height()));
+            let active_seg =
+                Rect::from_min_size(pos2(active_x, rect.top()), vec2(seg_w, rect.height()));
             let pill_w = (seg_w - 20.0).clamp(42.0, 128.0);
-            let active_pill = Rect::from_center_size(
-                active_seg.center(),
-                vec2(pill_w, 44.0),
-            );
+            let active_pill = Rect::from_center_size(active_seg.center(), vec2(pill_w, 44.0));
             painter.rect_filled(
                 active_pill,
                 CornerRadius::same(12),
@@ -69,7 +69,10 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             );
             let bar_w = (pill_w * 0.44).clamp(24.0, 46.0);
             painter.rect_filled(
-                Rect::from_center_size(pos2(active_seg.center().x, rect.top() + 1.5), vec2(bar_w, 2.5)),
+                Rect::from_center_size(
+                    pos2(active_seg.center().x, rect.top() + 1.5),
+                    vec2(bar_w, 2.5),
+                ),
                 CornerRadius::same(2),
                 theme.accent,
             );

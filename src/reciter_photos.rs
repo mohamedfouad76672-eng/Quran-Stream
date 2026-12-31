@@ -138,7 +138,11 @@ fn build_index() -> HashMap<String, PathBuf> {
             }
         }
         if !map.is_empty() {
-            log::info!("indexed {} reciter portraits from {}", map.len(), root.display());
+            log::info!(
+                "indexed {} reciter portraits from {}",
+                map.len(),
+                root.display()
+            );
             break;
         }
     }
@@ -162,7 +166,13 @@ fn find_custom_photo(reciter_id: &str, reciter_name: &str) -> Option<PathBuf> {
     }
     let safe_id: String = reciter_id
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     let norm_name = normalize_name(reciter_name);
     for ext in ["png", "jpg", "jpeg", "webp"] {
@@ -194,11 +204,7 @@ pub fn invalidate_texture(reciter_id: &str) {
 
 /// Open a native Windows image picker on a background thread, save the chosen image
 /// permanently for `reciter_id`, and refresh the UI texture.
-pub fn pick_and_save_custom_photo_async(
-    ctx: Context,
-    reciter_id: String,
-    reciter_name: String,
-) {
+pub fn pick_and_save_custom_photo_async(ctx: Context, reciter_id: String, reciter_name: String) {
     std::thread::spawn(move || {
         #[cfg(windows)]
         {
@@ -242,7 +248,13 @@ pub fn pick_and_save_custom_photo_async(
             }
             let safe_id: String = reciter_id
                 .chars()
-                .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+                .map(|c| {
+                    if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                        c
+                    } else {
+                        '_'
+                    }
+                })
                 .collect();
             // Remove older custom photos for the same reciter ID
             for old_ext in ["png", "jpg", "jpeg", "webp"] {

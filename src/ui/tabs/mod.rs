@@ -1212,7 +1212,9 @@ fn filters_bar(app: &mut App, ui: &mut Ui, theme: &Theme, width: f32) {
     if app.pending_search.trim().is_empty()
         && app.tab == Tab::Listen
         && !app.settings.recent_searches.is_empty()
-        && ui.ctx().memory(|m| m.has_focus(Id::unique(SEARCH_FIELD_ID)))
+        && ui
+            .ctx()
+            .memory(|m| m.has_focus(Id::unique(SEARCH_FIELD_ID)))
     {
         let recents = app.settings.recent_searches.clone();
         ui.add_space(12.0);
@@ -1286,7 +1288,6 @@ fn listen_riwayah_filter_bar(ui: &mut Ui, theme: &Theme, reduced: bool) -> u8 {
     });
     selected
 }
-
 
 fn toast(app: &App, ctx: &Context) {
     let Some(text) = app.toast_text() else {
@@ -1479,7 +1480,6 @@ fn add_to_playlist_modal(app: &mut App, ctx: &Context) {
         app.add_to_playlist_new.clear();
     }
 }
-
 
 include!("listen.rs");
 include!("ayah_slide.rs");

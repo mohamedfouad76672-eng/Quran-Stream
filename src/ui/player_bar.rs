@@ -72,7 +72,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 "chevron-up"
             };
             let expand_tip = if app.player_expanded {
-                if rtl { "تصغير المشغل" } else { "Collapse player" }
+                if rtl {
+                    "تصغير المشغل"
+                } else {
+                    "Collapse player"
+                }
             } else if rtl {
                 "تكبير المشغل"
             } else {
@@ -313,8 +317,7 @@ fn track_info(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool) {
                 Some(_) => i18n::t("player.dl_retry_tip").to_owned(),
                 None => i18n::t("player.dl_start_tip").to_owned(),
             };
-            let (dl_rect, dl_resp) =
-                ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
+            let (dl_rect, dl_resp) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
             let dl_resp = dl_resp.on_hover_text(&dl_tip);
             if dl_resp.hovered() {
                 ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
@@ -383,7 +386,7 @@ fn track_info(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: bool) {
                     icons::paint(p, c, "download", 15.5, col);
                 }
             }
-            if dl_resp.clicked() { 
+            if dl_resp.clicked() {
                 match dl.as_ref().map(|entry| entry.status) {
                     Some(DownloadStatus::Completed) => {
                         app.push_toast(i18n::t("toast.surah_already_downloaded"))
@@ -1280,16 +1283,13 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
             let secs = rem.as_secs();
             let badge_txt = num_ltr(format!("{:02}:{:02}", secs / 60, secs % 60));
             let badge_pos = pos2(sleep_btn.rect.center().x, sleep_btn.rect.top() - 7.0);
-            let galley = ui.painter().layout_no_wrap(
-                badge_txt,
-                theme::mono(9.0),
-                theme.icon_on_accent,
-            );
-            let badge_rect = Rect::from_center_size(
-                badge_pos,
-                vec2((galley.size().x + 8.0).max(26.0), 14.0),
-            );
-            ui.painter().rect_filled(badge_rect, CornerRadius::same(7), theme.accent);
+            let galley =
+                ui.painter()
+                    .layout_no_wrap(badge_txt, theme::mono(9.0), theme.icon_on_accent);
+            let badge_rect =
+                Rect::from_center_size(badge_pos, vec2((galley.size().x + 8.0).max(26.0), 14.0));
+            ui.painter()
+                .rect_filled(badge_rect, CornerRadius::same(7), theme.accent);
             ui.painter().galley(
                 pos2(
                     badge_rect.center().x - galley.size().x * 0.5,
@@ -1365,9 +1365,11 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                         let frac = (angle / std::f32::consts::TAU).clamp(0.0, 1.0);
                                         let raw_mins = (frac * max_m).round();
                                         let snapped = ((raw_mins / 5.0).round() * 5.0)
-                                            .clamp(min_m, max_m) as u32;
+                                            .clamp(min_m, max_m)
+                                            as u32;
                                         dial_mins = snapped;
-                                        ui.ctx().data_mut(|d| d.insert_temp(dial_mins_id, dial_mins));
+                                        ui.ctx()
+                                            .data_mut(|d| d.insert_temp(dial_mins_id, dial_mins));
                                     }
                                 }
 
@@ -1382,8 +1384,14 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                 // Subtle tick marks every 15 minutes
                                 for t in 0..8 {
                                     let a = start_angle + (t as f32 / 8.0) * std::f32::consts::TAU;
-                                    let p0 = pos2(center.x + a.cos() * (radius - 13.0), center.y + a.sin() * (radius - 13.0));
-                                    let p1 = pos2(center.x + a.cos() * (radius - 9.0), center.y + a.sin() * (radius - 9.0));
+                                    let p0 = pos2(
+                                        center.x + a.cos() * (radius - 13.0),
+                                        center.y + a.sin() * (radius - 13.0),
+                                    );
+                                    let p1 = pos2(
+                                        center.x + a.cos() * (radius - 9.0),
+                                        center.y + a.sin() * (radius - 9.0),
+                                    );
                                     painter.line_segment(
                                         [p0, p1],
                                         Stroke::new(1.5, theme::with_alpha(theme.text_muted, 110)),
@@ -1395,7 +1403,10 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                 let mut pts = Vec::with_capacity(segs + 1);
                                 for i in 0..=segs {
                                     let a = start_angle + sweep * (i as f32 / segs as f32);
-                                    pts.push(pos2(center.x + a.cos() * radius, center.y + a.sin() * radius));
+                                    pts.push(pos2(
+                                        center.x + a.cos() * radius,
+                                        center.y + a.sin() * radius,
+                                    ));
                                 }
                                 if pts.len() >= 2 {
                                     painter.add(eframe::egui::Shape::line(
@@ -1410,7 +1421,11 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                     center.y + knob_angle.sin() * radius,
                                 );
                                 painter.circle_filled(knob_pos, 9.5, theme.panel);
-                                painter.circle_stroke(knob_pos, 9.5, Stroke::new(2.5, theme.accent));
+                                painter.circle_stroke(
+                                    knob_pos,
+                                    9.5,
+                                    Stroke::new(2.5, theme.accent),
+                                );
                                 painter.circle_filled(knob_pos, 3.5, theme.accent);
 
                                 // Center readout
@@ -1432,7 +1447,11 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                 // Action buttons
                                 ui.horizontal(|ui| {
                                     ui.spacing_mut().item_spacing.x = 6.0;
-                                    let start_lbl = if i18n::is_rtl() { "تفعيل" } else { "Start" };
+                                    let start_lbl = if i18n::is_rtl() {
+                                        "تفعيل"
+                                    } else {
+                                        "Start"
+                                    };
                                     if widgets::Btn::label(start_lbl)
                                         .accent()
                                         .height(28.0)
@@ -1440,7 +1459,10 @@ fn volume_controls_inner(app: &mut App, ui: &mut Ui, theme: &Theme, reduced: boo
                                         .show(ui, theme, reduced)
                                         .clicked()
                                     {
-                                        app.start_sleep_timer(dial_mins, format!("minutes:{dial_mins}"));
+                                        app.start_sleep_timer(
+                                            dial_mins,
+                                            format!("minutes:{dial_mins}"),
+                                        );
                                         close_pop = true;
                                     }
                                     if widgets::Btn::label(i18n::t("sleep.end_of_track"))
@@ -1793,7 +1815,9 @@ pub fn show_repeat_popover(app: &mut App, ctx: &eframe::egui::Context) {
                                 app.repeat_draft.end = new_end;
                                 ui.add_space(8.0);
                                 let row_w = ui.available_width();
-                                if let Some(cur_ayah) = app.active.as_ref().map(|a| a.queue.current()) {
+                                if let Some(cur_ayah) =
+                                    app.active.as_ref().map(|a| a.queue.current())
+                                {
                                     let cur_clamped = cur_ayah.clamp(1, count);
                                     ui.add_space(8.0);
                                     ui.allocate_ui_with_layout(
@@ -1801,12 +1825,14 @@ pub fn show_repeat_popover(app: &mut App, ctx: &eframe::egui::Context) {
                                         widgets::dir_row_layout(Align::Center),
                                         |ui| {
                                             ui.spacing_mut().item_spacing.x = 6.0;
-                                            if widgets::Btn::label(i18n::t("repeat.set_current_from"))
-                                                .surface()
-                                                .height(26.0)
-                                                .font_size(11.0)
-                                                .show(ui, &theme, reduced)
-                                                .clicked()
+                                            if widgets::Btn::label(i18n::t(
+                                                "repeat.set_current_from",
+                                            ))
+                                            .surface()
+                                            .height(26.0)
+                                            .font_size(11.0)
+                                            .show(ui, &theme, reduced)
+                                            .clicked()
                                             {
                                                 new_start = cur_clamped;
                                                 app.repeat_draft.start = new_start;
@@ -1837,15 +1863,15 @@ pub fn show_repeat_popover(app: &mut App, ctx: &eframe::egui::Context) {
                                             let btn = widgets::Btn::label(&label)
                                                 .height(26.0)
                                                 .font_size(11.0);
-                                            let btn = if active { btn.accent() } else { btn.ghost() };
+                                            let btn =
+                                                if active { btn.accent() } else { btn.ghost() };
                                             if btn.show(ui, &theme, reduced).clicked() {
                                                 app.repeat_draft.infinite = false;
                                                 app.repeat_draft.times = preset;
                                             }
                                         }
-                                        let inf_btn = widgets::Btn::label("∞")
-                                            .height(26.0)
-                                            .font_size(12.0);
+                                        let inf_btn =
+                                            widgets::Btn::label("∞").height(26.0).font_size(12.0);
                                         let inf_btn = if app.repeat_draft.infinite {
                                             inf_btn.accent()
                                         } else {

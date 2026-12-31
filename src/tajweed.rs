@@ -68,8 +68,7 @@ impl TajweedScheme {
         }
         let surah_count = u16::from_le_bytes([bytes[6], bytes[7]]) as usize;
         let record_count = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
-        let header_len =
-            u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]) as usize;
+        let header_len = u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]) as usize;
         if header_len % 4 != 0 {
             return None;
         }
@@ -212,10 +211,7 @@ fn parse_header_legend(header_json: &str) -> Vec<(String, [u8; 3])> {
             .and_then(|l| l.get("ar").and_then(|s| s.as_str()).or_else(|| l.as_str()))
             .unwrap_or("")
             .trim();
-        let hex = entry
-            .get("color")
-            .and_then(|c| c.as_str())
-            .unwrap_or("");
+        let hex = entry.get("color").and_then(|c| c.as_str()).unwrap_or("");
         if let Some(rgb) = parse_hex_rgb(hex)
             && !label.is_empty()
         {
@@ -263,7 +259,11 @@ fn adjust_color_for_bg(rgb: [u8; 3], is_dark: bool) -> [u8; 3] {
     }
     // Gently lift very dark inks (e.g. deep blue/maroon/gray) so they stay vivid on dark themes.
     let lift = ((125.0 - lum) / 255.0).clamp(0.18, 0.58);
-    let blend = |c: u8| -> u8 { (c as f32 + (255.0 - c as f32) * lift).round().clamp(0.0, 255.0) as u8 };
+    let blend = |c: u8| -> u8 {
+        (c as f32 + (255.0 - c as f32) * lift)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    };
     [blend(r), blend(g), blend(b)]
 }
 
@@ -273,7 +273,10 @@ fn hex_str(rgb: [u8; 3]) -> String {
 
 fn is_white_like_fill(val: &str) -> bool {
     let l = val.trim().to_ascii_lowercase();
-    matches!(l.as_str(), "#fff" | "#ffffff" | "white" | "none" | "transparent")
+    matches!(
+        l.as_str(),
+        "#fff" | "#ffffff" | "white" | "none" | "transparent"
+    )
 }
 
 #[derive(Hash, Eq, PartialEq, Clone, Copy)]
@@ -570,13 +573,21 @@ fn worker_loop(
                         }
                     }
                 }
-                let svg_res =
-                    load_or_fetch_letter_svg(key.page, &mut raw_svgs, &mut raw_order, &client, &handle, offline);
+                let svg_res = load_or_fetch_letter_svg(
+                    key.page,
+                    &mut raw_svgs,
+                    &mut raw_order,
+                    &client,
+                    &handle,
+                    offline,
+                );
                 match svg_res {
                     Ok(raw) => {
                         let s = scheme.as_ref().unwrap();
                         let colored = recolor_letter_svg(&raw, s, ink, is_dark, None);
-                        match colored.and_then(|svg| rasterize_svg_rgba(&svg, PAGE_RASTER_WIDTH, 1800)) {
+                        match colored
+                            .and_then(|svg| rasterize_svg_rgba(&svg, PAGE_RASTER_WIDTH, 1800))
+                        {
                             Some(image) => {
                                 let _ = resp_tx.send(WorkerResp::PageReady { key, image });
                             }
@@ -608,8 +619,14 @@ fn worker_loop(
                         }
                     }
                 }
-                let svg_res =
-                    load_or_fetch_letter_svg(key.page, &mut raw_svgs, &mut raw_order, &client, &handle, offline);
+                let svg_res = load_or_fetch_letter_svg(
+                    key.page,
+                    &mut raw_svgs,
+                    &mut raw_order,
+                    &client,
+                    &handle,
+                    offline,
+                );
                 match svg_res {
                     Ok(raw) => {
                         let s = scheme.as_ref().unwrap();
@@ -650,14 +667,32 @@ fn local_letter_candidates(page: u16) -> Vec<PathBuf> {
     let mut out = vec![
         cache_root().join("letters").join(&fname),
         cache_root().join("letters").join("pages").join(&fname),
-        PathBuf::from("assets").join("mushaf").join("letters").join("pages").join(&fname),
-        PathBuf::from("assets").join("mushaf").join("letters").join(&fname),
+        PathBuf::from("assets")
+            .join("mushaf")
+            .join("letters")
+            .join("pages")
+            .join(&fname),
+        PathBuf::from("assets")
+            .join("mushaf")
+            .join("letters")
+            .join(&fname),
     ];
     if let Ok(exe) = std::env::current_exe()
         && let Some(dir) = exe.parent()
     {
-        out.push(dir.join("assets").join("mushaf").join("letters").join("pages").join(&fname));
-        out.push(dir.join("assets").join("mushaf").join("letters").join(&fname));
+        out.push(
+            dir.join("assets")
+                .join("mushaf")
+                .join("letters")
+                .join("pages")
+                .join(&fname),
+        );
+        out.push(
+            dir.join("assets")
+                .join("mushaf")
+                .join("letters")
+                .join(&fname),
+        );
     }
     out
 }
@@ -665,8 +700,12 @@ fn local_letter_candidates(page: u16) -> Vec<PathBuf> {
 fn local_scheme_candidates() -> Vec<PathBuf> {
     let mut out = vec![
         cache_root().join(TAJWEED_SCHEME_FILE),
-        PathBuf::from("assets").join("tajweed").join(TAJWEED_SCHEME_FILE),
-        PathBuf::from("assets").join("mushaf").join(TAJWEED_SCHEME_FILE),
+        PathBuf::from("assets")
+            .join("tajweed")
+            .join(TAJWEED_SCHEME_FILE),
+        PathBuf::from("assets")
+            .join("mushaf")
+            .join(TAJWEED_SCHEME_FILE),
     ];
     if let Ok(exe) = std::env::current_exe()
         && let Some(dir) = exe.parent()
@@ -743,7 +782,9 @@ fn load_or_fetch_letter_svg(
     let text = if let Some(s) = local_svg {
         s
     } else if offline {
-        return Err(format!("صفحة الحروف {page} غير محفوظة محليًا (ضعها في cache/tajweed/letters)"));
+        return Err(format!(
+            "صفحة الحروف {page} غير محفوظة محليًا (ضعها في cache/tajweed/letters)"
+        ));
     } else {
         let url = format!("{LETTERS_BASE_URL}/{page:03}.svg");
         let fetched = handle
@@ -802,9 +843,7 @@ fn recolor_letter_svg(
         if let Some((target_s, target_a)) = crop_ayah {
             let belongs = find_word_key(node)
                 .map(|(s, a, _)| s == target_s && a == target_a)
-                .or_else(|| {
-                    find_ayah_key(node).map(|(s, a)| s == target_s && a == target_a)
-                })
+                .or_else(|| find_ayah_key(node).map(|(s, a)| s == target_s && a == target_a))
                 .unwrap_or(false);
             if !belongs {
                 if let Some(attr) = node.attribute_node("display") {
@@ -869,7 +908,10 @@ fn recolor_letter_svg(
 fn find_ayah_key(node: roxmltree::Node<'_, '_>) -> Option<(u8, u16)> {
     let mut cur = Some(node);
     while let Some(n) = cur {
-        if let Some(ak) = n.attribute("data-ayah-key").or_else(|| n.attribute("data-ayah")) {
+        if let Some(ak) = n
+            .attribute("data-ayah-key")
+            .or_else(|| n.attribute("data-ayah"))
+        {
             let mut it = ak.split(':');
             let s = it.next()?.parse::<u8>().ok()?;
             let a = it.next()?.parse::<u16>().ok()?;
@@ -943,14 +985,17 @@ fn rasterize_svg_rgba(svg: &str, target_width: u32, max_height: u32) -> Option<C
     let pixel_width = ((w_units * scale).ceil() as u32).clamp(1, target_width.max(1));
     let pixel_height = ((h_units * scale).ceil() as u32).clamp(1, max_height.max(1));
     let mut pixmap = Pixmap::new(pixel_width, pixel_height)?;
-    resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    resvg::render(
+        &tree,
+        Transform::from_scale(scale, scale),
+        &mut pixmap.as_mut(),
+    );
     let data = pixmap.take();
     Some(ColorImage::from_rgba_premultiplied(
         [pixel_width as usize, pixel_height as usize],
         &data,
     ))
 }
-
 
 struct ReflowWord {
     word_num: u32,
@@ -987,10 +1032,7 @@ fn parse_word_key_str(s: &str) -> Option<(u8, u16, u32)> {
     Some((surah, ayah, word))
 }
 
-fn wrap_with_ancestor_transforms(
-    node: roxmltree::Node<'_, '_>,
-    raw_xml: &str,
-) -> String {
+fn wrap_with_ancestor_transforms(node: roxmltree::Node<'_, '_>, raw_xml: &str) -> String {
     let mut transforms: Vec<&str> = Vec::new();
     let mut p = node.parent();
     while let Some(n) = p {
@@ -1044,8 +1086,8 @@ fn split_reflow_lines(units: &[SlideUnit], word_gap: f32, n_lines: usize) -> Vec
     if n == 0 || n_lines <= 1 || n <= 1 {
         return vec![(0..n).collect()];
     }
-    let total_w: f32 = units.iter().map(|u| u.width).sum::<f32>()
-        + word_gap * (n.saturating_sub(1) as f32);
+    let total_w: f32 =
+        units.iter().map(|u| u.width).sum::<f32>() + word_gap * (n.saturating_sub(1) as f32);
     let target = total_w / (n_lines as f32);
     let mut lines: Vec<Vec<usize>> = Vec::with_capacity(n_lines);
     let mut cur: Vec<usize> = Vec::new();
@@ -1309,13 +1351,17 @@ fn rasterize_reflowed_ayah_svg(
     );
 
     let tree = usvg::Tree::from_str(&reflowed_svg, &options).ok()?;
-    let fit_px = ((box_w / best_canvas_w).min(box_h / best_canvas_h) * px_per_pt.max(1.0))
-        .clamp(0.5, 6.0);
+    let fit_px =
+        ((box_w / best_canvas_w).min(box_h / best_canvas_h) * px_per_pt.max(1.0)).clamp(0.5, 6.0);
     let pixel_width = ((best_canvas_w * fit_px).ceil() as u32).clamp(160, 2400);
     let scale = pixel_width as f32 / best_canvas_w;
     let pixel_height = ((best_canvas_h * scale).ceil() as u32).clamp(1, 1400);
     let mut pixmap = Pixmap::new(pixel_width, pixel_height)?;
-    resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    resvg::render(
+        &tree,
+        Transform::from_scale(scale, scale),
+        &mut pixmap.as_mut(),
+    );
     let data = pixmap.take();
     Some(ColorImage::from_rgba_premultiplied(
         [pixel_width as usize, pixel_height as usize],

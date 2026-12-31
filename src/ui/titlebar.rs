@@ -172,9 +172,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                         ctx.data(|d| d.get_temp(Id::unique(SUPPORT_DIALOG_ID)).unwrap_or(false));
                     let support_label = i18n::t("titlebar.support");
                     let sup_font = theme::ui_semibold(11.5);
-                    let sup_galley = ui
-                        .painter()
-                        .layout_no_wrap(support_label.to_owned(), sup_font, theme.icon_on_accent);
+                    let sup_galley = ui.painter().layout_no_wrap(
+                        support_label.to_owned(),
+                        sup_font,
+                        theme.icon_on_accent,
+                    );
                     let pad_x = 12.0_f32;
                     let icon_w = 13.0_f32;
                     let icon_gap = 6.0_f32;
@@ -292,10 +294,26 @@ fn show_win32_system_menu(maximized: bool) {
         if hmenu == 0 {
             return;
         }
-        let _ = EnableMenuItem(hmenu, SC_RESTORE as u32, MF_BYCOMMAND | if maximized { MF_ENABLED } else { MF_GRAYED });
-        let _ = EnableMenuItem(hmenu, SC_MAXIMIZE as u32, MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED });
-        let _ = EnableMenuItem(hmenu, SC_MOVE as u32, MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED });
-        let _ = EnableMenuItem(hmenu, SC_SIZE as u32, MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED });
+        let _ = EnableMenuItem(
+            hmenu,
+            SC_RESTORE as u32,
+            MF_BYCOMMAND | if maximized { MF_ENABLED } else { MF_GRAYED },
+        );
+        let _ = EnableMenuItem(
+            hmenu,
+            SC_MAXIMIZE as u32,
+            MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED },
+        );
+        let _ = EnableMenuItem(
+            hmenu,
+            SC_MOVE as u32,
+            MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED },
+        );
+        let _ = EnableMenuItem(
+            hmenu,
+            SC_SIZE as u32,
+            MF_BYCOMMAND | if maximized { MF_GRAYED } else { MF_ENABLED },
+        );
         let _ = EnableMenuItem(hmenu, SC_MINIMIZE as u32, MF_BYCOMMAND | MF_ENABLED);
         let _ = EnableMenuItem(hmenu, SC_CLOSE as u32, MF_BYCOMMAND | MF_ENABLED);
 

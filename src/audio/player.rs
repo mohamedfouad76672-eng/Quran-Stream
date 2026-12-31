@@ -179,7 +179,6 @@ impl AudioTap {
     }
 }
 
-
 /// Real-time loudness normalizer and clarity conditioner for Quran recitations.
 ///
 /// * Gentle 1-pole high-pass filter (~60 Hz) removes DC offset and low-end rumble.

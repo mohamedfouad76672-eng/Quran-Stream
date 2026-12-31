@@ -1,0 +1,90 @@
+[package]
+name = "quran-stream"
+version = "2.20.0"
+edition = "2024"
+rust-version = "1.95"
+description = "A lightweight, native Quran recitation streaming client (Windows + Android)"
+license = "MIT"
+repository = "https://github.com/mohamedfouad76672-eng/Quran-Stream"
+build = "build.rs"
+
+[lib]
+name = "quran_stream"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "quran-stream"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "accesskit"] }
+egui_extras = { version = "0.38.1", default-features = false, features = ["svg"] }
+resvg = "0.50"
+roxmltree = "0.21"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+rodio = { version = "0.23.0", default-features = false, features = ["playback", "mp3"] }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "gzip"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util"] }
+futures-util = "0.3.34"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "6.0.0"
+filetime = "0.2"
+bytes = "1"
+log = "0.4"
+thiserror = "2"
+
+# Desktop uses native OS TLS (zero behavior change on Windows)
+[target.'cfg(not(target_os = "android"))'.dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
+
+# Android uses pure-Rust rustls (no OpenSSL cross-compile headaches) + NativeActivity
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "android-native-activity"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-tls"] }
+android_logger = "0.14"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+strip = true
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"
+
+[profile.fast-release]
+inherits = "release"
+opt-level = 2
+lto = "thin"
+codegen-units = 16
+incremental = true
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[package.metadata.android]
+package = "com.quranstream.app"
+label = "Quran Stream"
+version_name = "2.20.0"
+version_code = 22000
+build_targets = ["aarch64-linux-android"]
+assets = "assets"
+strip = "strip"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 35
+compile_sdk_version = 35
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_NETWORK_STATE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.WAKE_LOCK"

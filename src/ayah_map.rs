@@ -203,7 +203,10 @@ pub fn edition_to_kufan(edition: MushafEdition, surah: u8, native_ayah: u16) -> 
             ensure_tables_downloaded();
             return native_ayah;
         }
-        return table.get(&(surah, native_ayah)).copied().unwrap_or(native_ayah);
+        return table
+            .get(&(surah, native_ayah))
+            .copied()
+            .unwrap_or(native_ayah);
     }
     native_ayah
 }

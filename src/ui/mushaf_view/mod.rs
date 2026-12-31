@@ -954,9 +954,7 @@ fn toolbar(
                         app.toggle_mushaf_sync();
                     }
 
-                    let mut tj_btn = widgets::Btn::label("التجويد")
-                        .height(24.0)
-                        .font_size(10.5);
+                    let mut tj_btn = widgets::Btn::label("التجويد").height(24.0).font_size(10.5);
                     tj_btn = if app.tajweed_enabled {
                         tj_btn.accent()
                     } else {
@@ -1362,7 +1360,6 @@ fn bookmarks_panel(
 // Mushaf page card
 // ---------------------------------------------------------------------------
 
-
 fn bottom_bar(
     ui: &mut Ui,
     theme: &Theme,
@@ -1656,11 +1653,9 @@ mod tests {
     }
 }
 
-
 // ---------------------------------------------------------------------------
 // Surah Info & Asbab al-Nuzul panel (free cached JSON APIs)
 // ---------------------------------------------------------------------------
-
 
 include!("page_card.rs");
 include!("tafsir.rs");

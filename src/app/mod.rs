@@ -272,7 +272,8 @@ impl App {
             .expect("failed to start the async runtime");
         let (events_tx, events_rx) = unbounded_channel();
         let quran_svg = QuranSvg::new(&ctx, rt.handle().clone(), settings.offline);
-        let tajweed = crate::tajweed::TajweedManager::new(&ctx, rt.handle().clone(), settings.offline);
+        let tajweed =
+            crate::tajweed::TajweedManager::new(&ctx, rt.handle().clone(), settings.offline);
 
         let cache_root = crate::cache::storage_dir(settings.storage_location.is_some());
         let cache = DiskCache::new(
@@ -1929,8 +1930,7 @@ impl App {
         }
         let count = ayah_count(surah).unwrap_or(0);
         count > 0
-            && (1..=count)
-                .all(|ayah| self.cache.has_key(&ayah_cache_key(reciter_id, surah, ayah)))
+            && (1..=count).all(|ayah| self.cache.has_key(&ayah_cache_key(reciter_id, surah, ayah)))
     }
 
     /// Reconcile persisted download entries with the cache after startup or a
@@ -2143,7 +2143,6 @@ impl App {
         self.sync_download_protection();
         self.refresh_cache_status();
     }
-
 }
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
@@ -2207,7 +2206,11 @@ impl eframe::App for App {
         let focus = self.reader_focus_mode && self.tab == Tab::Mushaf;
         let expand_anim_id = egui::Id::unique("player-expand-anim");
         let raw_expand = if focus || self.settings.reduced_motion {
-            if !focus && self.player_expanded { 1.0 } else { 0.0 }
+            if !focus && self.player_expanded {
+                1.0
+            } else {
+                0.0
+            }
         } else {
             ctx.animate_bool_with_time(expand_anim_id, self.player_expanded, 0.30)
         };

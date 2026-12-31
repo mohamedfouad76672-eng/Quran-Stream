@@ -25,8 +25,7 @@ pub const ALQURAN_AYAH_URL: &str = "https://api.alquran.cloud/v1/ayah";
 
 pub const MUKHTASAR_SLUG: &str = "ar-tafsir-al-mukhtasar";
 pub const WORD_MEANINGS_SLUG: &str = "al-muyassar-fi-al-gharib";
-pub const QURAN_DATA_GHARIB_BASE: &str =
-    "https://raw.githubusercontent.com/meibassam/Quran-Data-JSON/main/gharib/ar/quranpedia-tafsir-2013";
+pub const QURAN_DATA_GHARIB_BASE: &str = "https://raw.githubusercontent.com/meibassam/Quran-Data-JSON/main/gharib/ar/quranpedia-tafsir-2013";
 
 #[derive(Debug, Clone, Copy)]
 pub struct TafsirBookSpec {
@@ -210,8 +209,9 @@ async fn fetch_real_word_meanings(
     //    (معاني الكلمات من كتاب السراج في بيان غريب القرآن · محمد الخضيري).
     //    Protected by a per-surah async mutex so preloading 20 ayahs downloads the
     //    surah JSON at most once.
-    static GHARIB_SURAH_LOCKS: OnceLock<tokio::sync::Mutex<HashMap<u8, Arc<tokio::sync::Mutex<()>>>>> =
-        OnceLock::new();
+    static GHARIB_SURAH_LOCKS: OnceLock<
+        tokio::sync::Mutex<HashMap<u8, Arc<tokio::sync::Mutex<()>>>>,
+    > = OnceLock::new();
     let surah_lock = {
         let map = GHARIB_SURAH_LOCKS.get_or_init(|| tokio::sync::Mutex::new(HashMap::new()));
         let mut guard = map.lock().await;

@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "quran-stream"
 version = "2.20.0"
 edition = "2024"
@@ -69,7 +69,6 @@ opt-level = 2
 [package.metadata.android]
 package = "com.quranstream.app"
 label = "Quran Stream"
-version_name = "2.20.0"
 version_code = 22000
 build_targets = ["aarch64-linux-android"]
 assets = "assets"

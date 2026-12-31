@@ -1,0 +1,55 @@
+[package]
+name = "quran-stream"
+version = "2.20.0"
+edition = "2024"
+rust-version = "1.95"
+description = "A lightweight, native Quran recitation streaming client for Windows"
+license = "MIT"
+repository = "https://github.com/mohamedfouad76672-eng/Quran-Stream"
+build = "build.rs"
+
+[[bin]]
+name = "quran-stream"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "accesskit"] }
+egui_extras = { version = "0.38.1", default-features = false, features = ["svg"] }
+resvg = "0.50"
+roxmltree = "0.21"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+rodio = { version = "0.23.0", default-features = false, features = ["playback", "mp3"] }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "native-tls", "gzip"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util"] }
+futures-util = "0.3.34"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "6.0.0"
+filetime = "0.2"
+bytes = "1"
+log = "0.4"
+thiserror = "2"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+strip = true
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"
+
+# Fast local iteration profile (3-5x faster rebuilds than --release).
+# Build with: cargo build --profile fast-release
+[profile.fast-release]
+inherits = "release"
+opt-level = 2
+lto = "thin"
+codegen-units = 16
+incremental = true
+
+# Keep dependencies optimized in debug builds so SVG rendering & audio stay smooth.
+[profile.dev.package."*"]
+opt-level = 2

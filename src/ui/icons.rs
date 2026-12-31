@@ -260,7 +260,13 @@ pub fn paint_animated(
             };
             let a = ((color.a() as f32) * alpha_f.clamp(0.0, 1.0)).round() as u8;
             let draw_color = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), a);
-            paint(painter, Pos2::new(center.x, center.y + y_off), name, size, draw_color);
+            paint(
+                painter,
+                Pos2::new(center.x, center.y + y_off),
+                name,
+                size,
+                draw_color,
+            );
             return;
         }
         "heart" => {
@@ -270,7 +276,14 @@ pub fn paint_animated(
         }
         "bell" => {
             let sway = (t * 6.0).sin() * 1.3;
-            paint_state(painter, Pos2::new(center.x + sway, center.y), name, size, color, active);
+            paint_state(
+                painter,
+                Pos2::new(center.x + sway, center.y),
+                name,
+                size,
+                color,
+                active,
+            );
             return;
         }
         _ => {
@@ -301,7 +314,13 @@ pub fn paint_progress_ring(
     let mut pts = Vec::with_capacity(steps + 1);
     for i in 0..=steps {
         let a = start_angle + total_angle * (i as f32 / steps as f32);
-        pts.push(Pos2::new(center.x + a.cos() * radius, center.y + a.sin() * radius));
+        pts.push(Pos2::new(
+            center.x + a.cos() * radius,
+            center.y + a.sin() * radius,
+        ));
     }
-    painter.add(eframe::egui::Shape::line(pts, Stroke::new(stroke_width, arc_color)));
+    painter.add(eframe::egui::Shape::line(
+        pts,
+        Stroke::new(stroke_width, arc_color),
+    ));
 }
