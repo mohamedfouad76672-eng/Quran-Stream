@@ -43,7 +43,7 @@ reqwest = { version = "0.13.5", default-features = false, features = ["native-tl
 # Android uses pure-Rust rustls (no OpenSSL cross-compile headaches) + NativeActivity
 [target.'cfg(target_os = "android")'.dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["glow", "android-native-activity"] }
-reqwest = { version = "0.13.5", default-features = false, features = ["rustls-tls"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
 android_logger = "0.14"
 
 [target.'cfg(windows)'.build-dependencies]
@@ -69,7 +69,6 @@ opt-level = 2
 [package.metadata.android]
 package = "com.quranstream.app"
 label = "Quran Stream"
-version_code = 22000
 build_targets = ["aarch64-linux-android"]
 assets = "assets"
 strip = "strip"
