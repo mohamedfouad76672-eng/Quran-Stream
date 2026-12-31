@@ -18,7 +18,7 @@ name = "quran-stream"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.38.1", default-features = false, features = ["glow", "accesskit"] }
+eframe = { version = "0.38.1", default-features = false, features = ["glow"] }
 egui_extras = { version = "0.38.1", default-features = false, features = ["svg"] }
 resvg = "0.50"
 roxmltree = "0.21"
@@ -38,6 +38,7 @@ thiserror = "2"
 
 # Desktop uses native OS TLS (zero behavior change on Windows)
 [target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
 
 # Android uses pure-Rust rustls (no OpenSSL cross-compile headaches) + NativeActivity
