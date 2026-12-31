@@ -29,8 +29,19 @@ pub fn unix_now() -> u64 {
         .unwrap_or(0)
 }
 
-/// `%APPDATA%\QuranStream` (or a local fallback if no home directory exists).
+static ANDROID_DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Set by `android_main` so caches and settings live inside Android app storage.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn set_android_data_dir(path: PathBuf) {
+    let _ = ANDROID_DATA_DIR.set(path);
+}
+
+/// `%APPDATA%\QuranStream` on Windows, internal app storage on Android.
 pub fn app_data_dir() -> PathBuf {
+    if let Some(android_dir) = ANDROID_DATA_DIR.get() {
+        return android_dir.clone();
+    }
     if let Some(base) = BaseDirs::new() {
         return base.config_dir().join("QuranStream");
     }
