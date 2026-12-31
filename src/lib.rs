@@ -1,4 +1,4 @@
-pub mod api;
+﻿pub mod api;
 pub mod app;
 pub mod audio;
 pub mod ayah_map;
@@ -43,10 +43,10 @@ pub fn run_desktop() -> eframe::Result {
     )
 }
 
-/// Android entry point — launches the EXACT same egui UI as Windows.
+/// Android entry point â€” launches the EXACT same egui UI as Windows.
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-fn android_main(android_app: eframe::winit::platform::android::activity::AndroidApp) {
+fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     android_logger::init_once(
         android_logger::Config::default()
             .with_max_level(log::LevelFilter::Info)
